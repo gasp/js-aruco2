@@ -1,23 +1,131 @@
 {
-  "name": "js-aruco",
-  "version": "2.0.0",
-  "description": "JavaScript porting of the ArUco library supporting multiple dictionaries",
-  "main": "src/aruco.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "js-aruco2",
+  "version": "3.0.0",
+  "description": "JavaScript porting of the ArUco library supporting multiple dictionaries including ARUCO_MIP_36h12 and custom dictionaries for augmented reality marker detection",
+  "keywords": [
+    "aruco",
+    "apriltag",
+    "cv",
+    "computer-vision",
+    "augmented-reality",
+    "ar",
+    "marker-detection",
+    "opencv",
+    "image-processing",
+    "marker",
+    "detection",
+    "camera",
+    "video",
+    "nodejs",
+    "browser"
+  ],
+  "homepage": "https://github.com/damianofalcioni/js-aruco2#readme",
+  "bugs": {
+    "url": "https://github.com/damianofalcioni/js-aruco2/issues"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/damianofalcioni/js-aruco2.git"
   },
-  "keywords": [
-    "aruco",
-    "cv"
-  ],
+  "license": "MIT",
   "author": "Damiano Falcioni",
-  "license": "BSD",
-  "bugs": {
-    "url": "https://github.com/damianofalcioni/js-aruco2/issues"
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./cv": {
+      "import": {
+        "types": "./dist/cv.d.ts",
+        "default": "./dist/cv.js"
+      },
+      "require": {
+        "types": "./dist/cv.d.cts",
+        "default": "./dist/cv.cjs"
+      }
+    },
+    "./svd": {
+      "import": {
+        "types": "./dist/svd.d.ts",
+        "default": "./dist/svd.js"
+      },
+      "require": {
+        "types": "./dist/svd.d.cts",
+        "default": "./dist/svd.cjs"
+      }
+    },
+    "./posit1": {
+      "import": {
+        "types": "./dist/posit1.d.ts",
+        "default": "./dist/posit1.js"
+      },
+      "require": {
+        "types": "./dist/posit1.d.cts",
+        "default": "./dist/posit1.cjs"
+      }
+    },
+    "./posit2": {
+      "import": {
+        "types": "./dist/posit2.d.ts",
+        "default": "./dist/posit2.js"
+      },
+      "require": {
+        "types": "./dist/posit2.d.cts",
+        "default": "./dist/posit2.cjs"
+      }
+    },
+    "./dictionaries": {
+      "import": {
+        "types": "./dist/dictionaries/index.d.ts",
+        "default": "./dist/dictionaries/index.js"
+      },
+      "require": {
+        "types": "./dist/dictionaries/index.d.cts",
+        "default": "./dist/dictionaries/index.cjs"
+      }
+    },
+    "./dictionaries/*": {
+      "import": {
+        "types": "./dist/dictionaries/*.d.ts",
+        "default": "./dist/dictionaries/*.js"
+      },
+      "require": {
+        "types": "./dist/dictionaries/*.d.cts",
+        "default": "./dist/dictionaries/*.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
-  "homepage": " http://www.uco.es/investiga/grupos/ava/node/26"
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "unpkg": "./dist/browser/aruco.js",
+  "jsdelivr": "./dist/browser/aruco.js",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
+    "check:package": "publint --strict && attw --pack . --profile node16 && node test/package/esm.mjs && node test/package/cjs.cjs && node test/package/browser.mjs && tsc -p test/package",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run check:package"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@types/node": "^26.6.11",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
 }
