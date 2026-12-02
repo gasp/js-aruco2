@@ -20,52 +20,56 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-var pjson = require('./package.json');
-var http = require('http');
-var url = require('url');
-var fs = require('fs');
-var jpeg = require('jpeg-js');
-var AR = require('../../src/aruco').AR;
+import { createServer } from 'node:http';
+import { readFileSync, writeFile } from 'node:fs';
+import jpeg from 'jpeg-js';
+import { Detector } from 'js-aruco2';
+import * as dictionaries from 'js-aruco2/dictionaries';
 
-var PORT = pjson.config.port || 8081;
-var SECRET = pjson.config.secret || '';
-var CAMERA_WIDTH = pjson.config.cameraWidth;
-var CAMERA_HEIGHT = pjson.config.cameraHeight;
+const config = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).config;
 
-var detector = new AR.Detector({
-  maxHammingDistance: pjson.config.maxHammingDistance || 5,
-  dictionaryName: pjson.config.dictionaryName || 'ARUCO_MIP_36h12'
+const PORT = config.port || 8081;
+const SECRET = config.secret || '';
+const DICTIONARY_NAME = config.dictionaryName || 'ARUCO_MIP_36h12';
+
+const dictionary = dictionaries[DICTIONARY_NAME];
+if (!dictionary) {
+  throw new Error(`Unknown dictionary "${DICTIONARY_NAME}". Available: ${Object.keys(dictionaries).join(', ')}`);
+}
+
+const detector = new Detector({
+  dictionary,
+  maxHammingDistance: config.maxHammingDistance
 });
 
-var onMarkerDetectionHandler = function (image, markerList) {
-  var jpegImageData = jpeg.encode(image, 50);
-  fs.writeFile('camera_out.jpg', jpegImageData.data, function (err) {
-    if (err) throw err;
-  });
-  if(markerList.length!=0)
-    console.log(markerList);
-};
+let lastJpeg = null;
 
-var server = http.createServer(function (request, response) {
-  var pathname = url.parse(request.url).pathname;
+function onMarkerDetection(image, markerList) {
+  lastJpeg = jpeg.encode(image, 50).data;
+  writeFile('camera_out.jpg', lastJpeg, (err) => {
+    if (err) console.error(err);
+  });
+  if (markerList.length !== 0) console.log(markerList);
+}
+
+// requestTimeout: 0 keeps the FFMPEG upload open past Node's default 5 minute limit
+const server = createServer({ requestTimeout: 0 }, (request, response) => {
+  const { pathname } = new URL(request.url, 'http://localhost');
+
   if (pathname === '/stream' + SECRET) {
-    response.connection.setTimeout(0);
     console.log('Stream connected: ' + request.socket.remoteAddress);
-    detector.detectStreamInit(CAMERA_WIDTH, CAMERA_HEIGHT, onMarkerDetectionHandler);
-    request.on('data', function (data) {
-      //ffmpeg send data in chunk of variable length
-      detector.detectStream(data);
-    });
-    request.on('end', function () {
+    detector.detectStreamInit(config.cameraWidth, config.cameraHeight, onMarkerDetection);
+    // ffmpeg sends data in chunks of variable length
+    request.on('data', (chunk) => detector.detectStream(chunk));
+    request.on('end', () => {
       console.log('Stream disconnected');
+      response.end();
     });
-  } else if (pathname === '/camera_out.jpg') {
-    var img = fs.readFileSync('camera_out.jpg');
-    response.writeHead(200, {
-      'Content-Type': 'image/jpg'
-    });
-    response.end(img, 'binary');
+  } else if (pathname === '/camera_out.jpg' && lastJpeg) {
+    response.writeHead(200, { 'Content-Type': 'image/jpeg' });
+    response.end(lastJpeg);
   } else {
+    response.writeHead(404);
     response.end();
   }
 });

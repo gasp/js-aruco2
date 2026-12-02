@@ -1,7 +1,9 @@
 {
   "name": "aruco-server",
   "version": "1.0.0",
+  "private": true,
   "description": "aruco-server",
+  "type": "module",
   "config": {
     "port": 8081,
     "secret": "_secret",
@@ -17,13 +19,11 @@
   "scripts": {
     "server": "node aruco-server-node.js",
     "stream_win": "ffmpeg -f dshow -video_size %npm_package_config_cameraWidth%x%npm_package_config_cameraHeight% -i video=\"%npm_package_config_camera%\" -f rawvideo -r 1 -pix_fmt rgba http://127.0.0.1:%npm_package_config_port%/stream%npm_package_config_secret%",
-    "stream_unix": "ffmpeg -f v4l2 -video_size $npm_package_config_cameraWidthx$npm_package_config_cameraHeight -i /dev/$npm_package_config_camera -f rawvideo -r 1 -pix_fmt rgba http://127.0.0.1:$npm_package_config_port/stream$npm_package_config_secret",
-    "stream_osx": "ffmpeg -f avfoundation -video_size $npm_package_config_cameraWidthx$npm_package_config_cameraHeight -i \"$npm_package_config_camera\" -f rawvideo -r 1 -pix_fmt rgba http://127.0.0.1:$npm_package_config_port/stream$npm_package_config_secret",
-    "init": "npm install"
+    "stream_unix": "ffmpeg -f v4l2 -video_size ${npm_package_config_cameraWidth}x${npm_package_config_cameraHeight} -i /dev/$npm_package_config_camera -f rawvideo -r 1 -pix_fmt rgba http://127.0.0.1:$npm_package_config_port/stream$npm_package_config_secret",
+    "stream_osx": "ffmpeg -f avfoundation -video_size ${npm_package_config_cameraWidth}x${npm_package_config_cameraHeight} -i \"$npm_package_config_camera\" -f rawvideo -r 1 -pix_fmt rgba http://127.0.0.1:$npm_package_config_port/stream$npm_package_config_secret"
   },
   "dependencies": {
-    "http": "0.0.1-security",
-    "jpeg-js": "^0.4.2",
-    "url": "^0.11.0"
+    "jpeg-js": "^0.4.4",
+    "js-aruco2": "file:../.."
   }
 }

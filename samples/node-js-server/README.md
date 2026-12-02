@@ -4,7 +4,9 @@ This sample demonstrate how to use [js-aruco2](https://github.com/damianofalcion
 
 ## Requirements
 - FFMPEG installed or `ffmpeg` executable available in this folder
-- NodeJS + NPM
+- NodeJS 20 or later + NPM
+
+The only dependencies are js-aruco2 and [jpeg-js](https://www.npmjs.com/package/jpeg-js), both pure JavaScript: nothing is compiled during `npm install`.
 
 ## Configuration
 
@@ -14,14 +16,19 @@ This sample demonstrate how to use [js-aruco2](https://github.com/damianofalcion
 
 - Optionally change the endpoint secret editing the `config.secret` attribute, in order to avoid stream hijacking if deployed on centralized server.
 
-- Optionally change the ArUco markers dictionary used editing the `config.dictionaryName` attribute (default `ARUCO_MIP_36h12`). Available values are `ARUCO_MIP_36h12` and `ARUCO`.
+- Optionally change the ArUco markers dictionary used editing the `config.dictionaryName` attribute (default `ARUCO_MIP_36h12`). Any dictionary exported by `js-aruco2/dictionaries` can be used, for example `ARUCO`, `ARUCO_4X4_1000` or `APRILTAG_36h11`.
 
 - Optionally change the default hamming distance of the selected dictionary editing the `config.maxHammingDistance` attribute.
 
 ## Getting started
-1) Initialize the project:
+0) Build js-aruco2 (the sample installs it from the repository root with `file:../..`):
     ```
-    npm run init
+    cd ../.. && npm install && npm run build && cd samples/node-js-server
+    ```
+    Outside this repository, replace the `file:../..` dependency with the published package: `npm install js-aruco2`.
+1) Install the dependencies:
+    ```
+    npm install
     ```
 2) Start the server:
     ```
@@ -40,7 +47,7 @@ This sample demonstrate how to use [js-aruco2](https://github.com/damianofalcion
       ```
       npm run stream_osx
       ```
-4) The recognized markers are visualized in the console. Additionally (mainly for testing purposes) the last processed image will be continously saved as JPEG in this folder with name `camera_out.jpg`
+4) The recognized markers are visualized in the console. Additionally (mainly for testing purposes) the last processed image will be continously saved as JPEG in this folder with name `camera_out.jpg`, and served on `http://127.0.0.1:8081/camera_out.jpg`
 
 ## Notes
 

@@ -2,3 +2,4 @@ node_modules/
 dist/
 coverage/
 *.tgz
+samples/node-js-server/camera_out.jpg

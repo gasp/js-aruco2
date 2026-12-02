@@ -1,25 +1,8 @@
 <html>
 <head>
   <title>Augmented Reality Marker Creator</title>
-  <script type="text/javascript" src="../../src/cv.js"></script> 
-  <script type="text/javascript" src="../../src/aruco.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/apriltag_16h5.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/apriltag_25h7.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/apriltag_25h9.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/apriltag_36h9.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/apriltag_36h10.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/apriltag_36h11.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/artag.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/artoolkitplus.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/artoolkitplusbch.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_4x4_1000.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_5x5_1000.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_6x6_1000.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_7x7_1000.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_default_opencv.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_mip_16h3.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/aruco_mip_25h7.js"></script> 
-  <script type="text/javascript" src="../../src/dictionaries/chilitags.js"></script> 
+  <script type="text/javascript" src="../../dist/browser/aruco.js"></script> 
+  <script type="text/javascript" src="../../dist/browser/dictionaries.js"></script> 
   
   <style>
 svg {
@@ -80,7 +63,7 @@ svg {
     });
 
     downloadBtn.addEventListener('click', function () {
-      download(markerSVG.innerHTML, dictionarySelect.value + '_ID' + idInput.value + '.svg', 'image/svg');
+      download(markerSVG.innerHTML, dictionarySelect.value + '_ID' + idInput.value + '.svg', 'image/svg+xml');
     });
 
     dictionarySelect.innerHTML = '';
@@ -98,23 +81,13 @@ svg {
     dictionarySelect.dispatchEvent(new Event("change"));
 
     var download = function (data, filename, type) {
-      var file = new Blob([data], {
-        type: type
-      });
-      if (window.navigator.msSaveOrOpenBlob) // IE10+
-        window.navigator.msSaveOrOpenBlob(file, filename);
-      else { // Others
-        var a = document.createElement("a"),
-          url = URL.createObjectURL(file);
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () {
-          document.body.removeChild(a);
-          window.URL.revokeObjectURL(url);
-        }, 0);
-      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: type }));
+      a.download = filename;
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+      }, 0);
     };
   </script>
 </body>
